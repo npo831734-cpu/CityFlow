@@ -1,0 +1,24 @@
+# ── Compilación .NET ──────────────────────────────────────────────────────────
+bin/
+obj/
+*.user
+*.suo
+*.userprefs
+
+# ── Visual Studio ─────────────────────────────────────────────────────────────
+.vs/
+*.rsuser
+.vscode/
+
+# ── Archivos sensibles (NUNCA subir al repositorio) ───────────────────────────
+appsettings.json
+appsettings.Development.json
+
+# ── Publicación y paquetes ────────────────────────────────────────────────────
+publish/
+*.nupkg
+*.snupkg
+
+# ── Sistema operativo ─────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db

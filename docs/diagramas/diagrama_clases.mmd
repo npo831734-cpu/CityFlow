@@ -1,0 +1,153 @@
+---
+title: Diagrama de Clases — CityFlow
+---
+classDiagram
+    direction TB
+
+    %% ── MODELOS ──────────────────────────────────
+    class AppUser {
+        +int Id
+        +string Username
+        +string PasswordHash
+        +Hash(password) string$
+    }
+
+    class TrafficEvent {
+        +int Id
+        +string Type
+        +string Description
+        +double Latitude
+        +double Longitude
+        +double DelayFactor
+        +bool IsActive
+        +DateTime CreatedAt
+        +DateTime? ExpiresAt
+    }
+
+    class IncidentReport {
+        +int Id
+        +string InputType
+        +string Description
+        +string? VoiceTranscription
+        +double Latitude
+        +double Longitude
+        +string Zone
+        +string Category
+        +DateTime ReportedAt
+        +bool IsVerified
+    }
+
+    class Route {
+        +int Id
+        +string OriginAddress
+        +string DestinationAddress
+        +double OriginLat
+        +double OriginLng
+        +double DestinationLat
+        +double DestinationLng
+        +int DurationSeconds
+        +int AdjustedDurationSeconds
+        +double DistanceMeters
+        +string? RouteGeoJson
+        +DateTime CalculatedAt
+    }
+
+    class AppDbContext {
+        +DbSet~TrafficEvent~ TrafficEvents
+        +DbSet~IncidentReport~ IncidentReports
+        +DbSet~Route~ Routes
+        +DbSet~AppUser~ Users
+        #OnModelCreating(ModelBuilder)
+    }
+
+    %% ── SERVICIOS ────────────────────────────────
+    class EventService {
+        -AppDbContext _db
+        +GetActiveAsync() Task~List~TrafficEvent~~
+        +GetByIdAsync(int) Task~TrafficEvent?~
+        +CreateAsync(TrafficEvent) Task~TrafficEvent~
+        +ToggleActiveAsync(int) Task~bool~
+        +DeleteAsync(int) Task
+        +EventTypes$ Dictionary~string,string~
+    }
+
+    class ReportService {
+        -AppDbContext _db
+        +CreateAsync(IncidentReport) Task~IncidentReport~
+        +GetRecentAsync(int) Task~List~IncidentReport~~
+        +GetAllAsync() Task~List~IncidentReport~~
+        +Categories$ List~string~
+    }
+
+    class StatsService {
+        -AppDbContext _db
+        +GetDashboardAsync() Task~DashboardStats~
+    }
+
+    class RouteService {
+        -HttpClient _http
+        -AppDbContext _db
+        +GeocodeAsync(string) Task
+        +CalculateAsync(double,double,double,double) Task~RouteResult~
+    }
+
+    %% ── CONTROLLERS ──────────────────────────────
+    class HomeController {
+        -EventService _eventService
+        +Index() Task~IActionResult~
+    }
+
+    class EventController {
+        -EventService _eventService
+        +Index() Task~IActionResult~
+        +Create() IActionResult
+        +Create(TrafficEvent) Task~IActionResult~
+        +Toggle(int) Task~IActionResult~
+        +Delete(int) Task~IActionResult~
+        +ActiveJson() Task~IActionResult~
+    }
+
+    class ReportController {
+        -ReportService _reportService
+        +Create() IActionResult
+        +Create(IncidentReport) Task~IActionResult~
+        +RecentJson() Task~IActionResult~
+    }
+
+    class StatsController {
+        -StatsService _statsService
+        +Dashboard() Task~IActionResult~
+        +DashboardJson() Task~IActionResult~
+    }
+
+    class RouteController {
+        -RouteService _routeService
+        -AppDbContext _db
+        +Calculate() IActionResult
+        +Calculate(string,string,string?,string?) Task~IActionResult~
+    }
+
+    class AccountController {
+        -AppDbContext _db
+        +Login(string?) IActionResult
+        +Login(string,string,string?) Task~IActionResult~
+        +Logout() Task~IActionResult~
+    }
+
+    %% ── RELACIONES ───────────────────────────────
+    AppDbContext "1" *-- "*" TrafficEvent
+    AppDbContext "1" *-- "*" IncidentReport
+    AppDbContext "1" *-- "*" Route
+    AppDbContext "1" *-- "*" AppUser
+
+    EventService  --> AppDbContext : usa
+    ReportService --> AppDbContext : usa
+    StatsService  --> AppDbContext : usa
+    RouteService  --> AppDbContext : usa
+
+    HomeController   --> EventService  : inyecta
+    EventController  --> EventService  : inyecta
+    ReportController --> ReportService : inyecta
+    StatsController  --> StatsService  : inyecta
+    RouteController  --> RouteService  : inyecta
+    AccountController --> AppDbContext : inyecta

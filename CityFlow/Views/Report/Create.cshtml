@@ -1,0 +1,111 @@
+@{
+    ViewData["Title"] = "Reportar incidente";
+    var categories = ViewBag.Categories as List<string>;
+}
+
+<div class="page-container narrow">
+    <h1>Reportar incidente vial</h1>
+    <p class="subtitle">Como en Waze: escribe lo que ves o usa tu voz (sin tocar el celular).</p>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    <form asp-action="Create" method="post" class="cf-form" id="reportForm">
+        <input type="hidden" name="Latitude"  id="reportLat" value="4.6690" />
+        <input type="hidden" name="Longitude" id="reportLng" value="-74.0540" />
+        <input type="hidden" name="InputType" id="inputType"  value="text" />
+        <input type="hidden" name="VoiceTranscription" id="voiceTranscription" />
+
+        <div class="form-group">
+            <label>Categoría</label>
+            <select name="Category" required>
+                @foreach (var cat in categories!)
+                {
+                    <option value="@cat">@cat</option>
+                }
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Descripción</label>
+            <div class="voice-input-wrapper">
+                <textarea name="Description" id="descriptionText" rows="3" required
+                          placeholder="Describe el incidente que ves..."></textarea>
+
+                <!-- Botón de nota de voz -->
+                <button type="button" id="voiceBtn" class="btn-voice" title="Hablar">
+                    🎤
+                </button>
+            </div>
+            <div id="voiceStatus" class="voice-status hidden">
+                <span class="recording-dot"></span> Escuchando... habla ahora
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Zona</label>
+            <input type="text" name="Zone" value="Usaquén/Chapinero" readonly />
+        </div>
+
+        <p class="hint">💡 Haz clic en el mapa para marcar dónde ocurre el incidente.</p>
+        <div id="report-map"></div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary btn-full">Enviar reporte</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+<script>
+    // Mini mapa para ubicar el incidente
+    const rMap = L.map('report-map').setView([4.6690, -74.0540], 14);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(rMap);
+    let rMarker;
+    rMap.on('click', e => {
+        document.getElementById('reportLat').value = e.latlng.lat.toFixed(6);
+        document.getElementById('reportLng').value = e.latlng.lng.toFixed(6);
+        if (rMarker) rMarker.remove();
+        rMarker = L.marker(e.latlng).addTo(rMap);
+    });
+
+    // Web Speech API — nota de voz
+    const voiceBtn    = document.getElementById('voiceBtn');
+    const voiceStatus = document.getElementById('voiceStatus');
+    const descText    = document.getElementById('descriptionText');
+    let recognition   = null;
+
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SR();
+        recognition.lang = 'es-CO';
+        recognition.continuous = false;
+        recognition.interimResults = false;
+
+        recognition.onresult = e => {
+            const transcript = e.results[0][0].transcript;
+            descText.value = transcript;
+            document.getElementById('voiceTranscription').value = transcript;
+            document.getElementById('inputType').value = 'voice';
+            voiceStatus.classList.add('hidden');
+            voiceBtn.textContent = '🎤';
+        };
+
+        recognition.onerror = () => {
+            voiceStatus.classList.add('hidden');
+            voiceBtn.textContent = '🎤';
+        };
+
+        voiceBtn.addEventListener('click', () => {
+            voiceStatus.classList.remove('hidden');
+            voiceBtn.textContent = '⏹';
+            recognition.start();
+        });
+    } else {
+        voiceBtn.title = 'Tu navegador no soporta reconocimiento de voz. Usa Chrome.';
+        voiceBtn.style.opacity = '0.4';
+    }
+</script>
+}

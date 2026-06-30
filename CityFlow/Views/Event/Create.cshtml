@@ -1,0 +1,67 @@
+@{
+    ViewData["Title"] = "Crear evento";
+    var eventTypes = ViewBag.EventTypes as Dictionary<string, string>;
+}
+
+<div class="page-container narrow">
+    <h1>Nuevo evento de tráfico</h1>
+
+    <form asp-action="Create" method="post" class="cf-form">
+        <div class="form-group">
+            <label>Tipo de evento</label>
+            <select name="Type" required>
+                @foreach (var kv in eventTypes!)
+                {
+                    <option value="@kv.Key">@kv.Value</option>
+                }
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Descripción</label>
+            <input type="text" name="Description" required
+                   placeholder="Ej: Cierre Calle 72 por obras nocturnas" />
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Latitud</label>
+                <input type="number" step="0.0001" name="Latitude"
+                       value="4.6690" required id="latInput" />
+            </div>
+            <div class="form-group">
+                <label>Longitud</label>
+                <input type="number" step="0.0001" name="Longitude"
+                       value="-74.0540" required id="lngInput" />
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Factor de demora <small>(1.0 = sin efecto · 2.0 = doble tiempo)</small></label>
+            <input type="number" step="0.1" min="1.0" max="3.0" name="DelayFactor" value="1.3" required />
+        </div>
+
+        <p class="hint">💡 Haz clic en el mapa para elegir la ubicación exacta.</p>
+        <div id="mini-map"></div>
+
+        <div class="form-actions">
+            <a asp-action="Index" class="btn-secondary">Cancelar</a>
+            <button type="submit" class="btn-primary">Crear evento</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+<script>
+    // Mini mapa para elegir coordenadas
+    const miniMap = L.map('mini-map').setView([4.6690, -74.0540], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(miniMap);
+    let marker;
+    miniMap.on('click', e => {
+        document.getElementById('latInput').value = e.latlng.lat.toFixed(6);
+        document.getElementById('lngInput').value = e.latlng.lng.toFixed(6);
+        if (marker) marker.remove();
+        marker = L.marker(e.latlng).addTo(miniMap);
+    });
+</script>
+}

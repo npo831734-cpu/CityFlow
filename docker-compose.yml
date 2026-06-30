@@ -1,0 +1,41 @@
+services:
+
+  # ── Base de datos PostgreSQL ───────────────────────────────────────────────
+  db:
+    image: postgres:15
+    container_name: cityflow_db
+    environment:
+      POSTGRES_DB:       cityflow
+      POSTGRES_USER:     cityflow_user
+      POSTGRES_PASSWORD: cityflow_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # Los datos persisten aunque pares el contenedor
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cityflow_user -d cityflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ── Aplicación CityFlow ────────────────────────────────────────────────────
+  app:
+    build: .
+    container_name: cityflow_app
+    ports:
+      - "8080:8080"
+    environment:
+      # Sobreescribe la cadena de conexión del appsettings.json
+      # "db" es el nombre del servicio de PostgreSQL definido arriba
+      ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=cityflow;Username=cityflow_user;Password=cityflow_pass"
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      OrsApiKey: "eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjhmNTZiNGIwY2RmODQzMDZiOGI2ODA5MDg4NzE5ZGYyIiwiaCI6Im11cm11cjY0In0="
+    depends_on:
+      db:
+        condition: service_healthy   # Espera a que PostgreSQL esté listo antes de arrancar
+    restart: on-failure
+
+# ── Volumen para persistir los datos de PostgreSQL ────────────────────────────
+volumes:
+  pgdata:

@@ -1,0 +1,72 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CityFlow — Acceso administrador</title>
+    <link rel="stylesheet" href="~/css/cityflow.css" asp-append-version="true" />
+    <style>
+        body { display:flex; align-items:center; justify-content:center; min-height:100vh; background:var(--bg); }
+        .login-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2.5rem 2rem;
+            width: 100%;
+            max-width: 360px;
+            box-shadow: 0 0 40px rgba(0,229,255,.08);
+        }
+        .login-logo { text-align:center; margin-bottom:1.5rem; }
+        .login-logo .cf-logo-name { font-size:1.6rem; font-weight:700; color:var(--neon); letter-spacing:.05em; }
+        .login-logo .cf-logo-sub  { font-size:.8rem; color:var(--muted); margin-top:.2rem; }
+        .login-card label { font-size:.8rem; color:var(--muted); display:block; margin-bottom:.35rem; }
+        .login-card input[type=text],
+        .login-card input[type=password] {
+            width:100%; padding:.65rem .9rem;
+            background:var(--surface2); border:1px solid var(--border);
+            border-radius:8px; color:var(--text); font-size:.9rem;
+            outline:none; box-sizing:border-box; margin-bottom:1rem;
+            transition: border-color .2s;
+        }
+        .login-card input:focus { border-color:var(--neon); }
+        .login-error { color:#ff6666; font-size:.82rem; text-align:center; margin-bottom:.8rem; }
+        .login-btn {
+            width:100%; padding:.75rem; border:none; border-radius:8px;
+            background:var(--neon); color:#000; font-weight:700;
+            font-size:.95rem; cursor:pointer; transition: opacity .2s;
+        }
+        .login-btn:hover { opacity:.85; }
+        .login-back { text-align:center; margin-top:1rem; }
+        .login-back a { color:var(--muted); font-size:.82rem; text-decoration:none; }
+        .login-back a:hover { color:var(--neon); }
+    </style>
+</head>
+<body class="cf-dark">
+    <div class="login-card">
+        <div class="login-logo">
+            <div class="cf-logo-name">CityFlow</div>
+            <div class="cf-logo-sub">Acceso administrador</div>
+        </div>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="login-error">⚠️ @ViewBag.Error</div>
+        }
+
+        <form method="post" action="/Account/Login@(ViewBag.ReturnUrl != null ? "?returnUrl=" + ViewBag.ReturnUrl : "")">
+            <label>Usuario</label>
+            <input type="text" name="username" placeholder="admin" autocomplete="username" autofocus />
+            <label>Contraseña</label>
+            <input type="password" name="password" placeholder="••••••••" autocomplete="current-password" />
+            <button type="submit" class="login-btn">Ingresar</button>
+        </form>
+
+        <div class="login-back">
+            <a href="/">← Volver al mapa</a>
+        </div>
+    </div>
+</body>
+</html>

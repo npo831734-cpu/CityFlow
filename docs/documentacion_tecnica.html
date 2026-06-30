@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Documentación Técnica — CityFlow</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Georgia', serif;
+      font-size: 12pt;
+      color: #1a1a2e;
+      background: #fff;
+      padding: 0;
+    }
+
+    /* ── PORTADA ─────────────────────────────── */
+    .portada {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      text-align: center;
+      padding: 60px 40px;
+      border-bottom: 4px solid #00e5ff;
+      page-break-after: always;
+    }
+    .portada h1 { font-size: 32pt; color: #1e3a5f; margin-bottom: 10px; }
+    .portada h2 { font-size: 16pt; color: #374151; font-weight: normal; margin-bottom: 40px; }
+    .portada .subtitulo { font-size: 14pt; color: #4b5563; margin-bottom: 60px; }
+    .portada .info { font-size: 11pt; color: #6b7280; line-height: 2; }
+    .portada .info strong { color: #1e3a5f; }
+
+    /* ── CONTENIDO ───────────────────────────── */
+    .contenido {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 60px 50px;
+    }
+
+    h1.seccion {
+      font-size: 20pt;
+      color: #1e3a5f;
+      border-bottom: 2px solid #00e5ff;
+      padding-bottom: 8px;
+      margin-top: 50px;
+      margin-bottom: 20px;
+    }
+
+    h2.subseccion {
+      font-size: 14pt;
+      color: #1e3a5f;
+      margin-top: 30px;
+      margin-bottom: 10px;
+    }
+
+    p {
+      text-align: justify;
+      line-height: 1.8;
+      margin-bottom: 14px;
+      color: #1f2937;
+    }
+
+    /* ── TABLAS ──────────────────────────────── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0 30px 0;
+      font-size: 11pt;
+    }
+    th {
+      background: #1e3a5f;
+      color: #fff;
+      padding: 10px 14px;
+      text-align: left;
+    }
+    td {
+      padding: 9px 14px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    tr:nth-child(even) td { background: #f9fafb; }
+
+    /* ── DIAGRAMAS ───────────────────────────── */
+    .diagrama-contenedor {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 30px 20px;
+      margin: 30px 0;
+      overflow-x: auto;
+    }
+    .diagrama-titulo {
+      font-size: 11pt;
+      font-weight: bold;
+      color: #475569;
+      text-align: center;
+      margin-bottom: 20px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    /* ── PRINT ───────────────────────────────── */
+    @media print {
+      .portada { page-break-after: always; }
+      h1.seccion { page-break-before: auto; }
+      .diagrama-contenedor { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════
+     PORTADA
+════════════════════════════════════════════ -->
+<div class="portada">
+  <h1>🚦 CityFlow</h1>
+  <h2>Sistema de Gestión de Tráfico Urbano — Bogotá</h2>
+  <p class="subtitulo">Documentación Técnica</p>
+  <div class="info">
+    <p><strong>Autor:</strong> Nicolas Ponce</p>
+    <p><strong>Correo:</strong> nicolas.ponce.de.leon@pi.edu.co</p>
+    <p><strong>Tecnología:</strong> ASP.NET Core MVC · PostgreSQL · Entity Framework Core</p>
+    <p><strong>Año:</strong> 2026</p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     CONTENIDO
+════════════════════════════════════════════ -->
+<div class="contenido">
+
+  <!-- ── 1. INTRODUCCIÓN ── -->
+  <h1 class="seccion">1. Introducción</h1>
+  <p>
+    CityFlow es una aplicación web desarrollada en ASP.NET Core MVC que permite gestionar y visualizar
+    eventos de tráfico en la ciudad de Bogotá en tiempo real. La plataforma ofrece a los ciudadanos
+    la posibilidad de reportar incidentes viales y calcular rutas con estimaciones de tiempo ajustadas
+    según la congestión activa. Los administradores disponen de un panel para crear, activar y
+    eliminar eventos en el mapa.
+  </p>
+  <p>
+    El sistema integra la API de OpenRouteService (ORS) para geocodificación y cálculo de rutas,
+    Leaflet.js para la visualización cartográfica interactiva, y PostgreSQL como motor de base de datos
+    relacional gestionado mediante Entity Framework Core.
+  </p>
+
+  <!-- ── 2. MARCO TEÓRICO ── -->
+  <h1 class="seccion">2. Marco Teórico</h1>
+
+  <h2 class="subseccion">2.1 Sistemas de Información de Tráfico Urbano</h2>
+  <p>
+    Los Sistemas de Información de Tráfico (SIT) son plataformas tecnológicas que recopilan, procesan
+    y distribuyen datos sobre el estado de la movilidad en una ciudad. Combinan fuentes de datos como
+    sensores viales, cámaras, GPS vehicular y reportes ciudadanos para ofrecer una visión en tiempo
+    real del estado de las vías. CityFlow implementa una versión simplificada de este concepto,
+    centrando la recolección de datos en los reportes manuales y los eventos creados por administradores.
+  </p>
+
+  <h2 class="subseccion">2.2 Arquitectura MVC (Modelo-Vista-Controlador)</h2>
+  <p>
+    El patrón arquitectónico MVC separa una aplicación en tres componentes principales: el
+    <strong>Modelo</strong>, que representa la lógica de negocio y los datos; la
+    <strong>Vista</strong>, encargada de la presentación al usuario; y el
+    <strong>Controlador</strong>, que actúa como intermediario procesando las peticiones HTTP
+    y coordinando el flujo entre modelo y vista.
+  </p>
+  <p>
+    ASP.NET Core MVC es la implementación de Microsoft de este patrón sobre la plataforma .NET 8.
+    Proporciona un sistema de enrutamiento basado en convenciones, inyección de dependencias nativa,
+    validación de modelos, y soporte para respuestas en HTML (vistas Razor) y JSON (para endpoints AJAX).
+  </p>
+
+  <h2 class="subseccion">2.3 Entity Framework Core y ORM</h2>
+  <p>
+    Un ORM (Object-Relational Mapper) permite interactuar con bases de datos relacionales usando
+    objetos del lenguaje de programación en lugar de SQL directo. Entity Framework Core (EF Core)
+    es el ORM oficial de Microsoft para .NET. En CityFlow se usa junto con el proveedor Npgsql
+    para PostgreSQL, y se gestiona mediante migraciones que sincronizan el esquema de la base de datos
+    con las clases del modelo de forma automática.
+  </p>
+
+  <h2 class="subseccion">2.4 API REST y Geocodificación</h2>
+  <p>
+    Una API REST (Representational State Transfer) es un estilo de arquitectura para servicios web
+    basado en el protocolo HTTP. CityFlow consume la API de OpenRouteService (ORS), que ofrece dos
+    servicios clave: el geocodificador Pelias, que convierte direcciones de texto en coordenadas
+    geográficas (latitud/longitud), y el motor de rutas, que calcula trayectos en vehículo devolviendo
+    la distancia, duración y geometría del recorrido en formato GeoJSON.
+  </p>
+
+  <h2 class="subseccion">2.5 Mapas Interactivos Web con Leaflet.js</h2>
+  <p>
+    Leaflet.js es una librería JavaScript de código abierto para la creación de mapas interactivos
+    en navegadores web. Se apoya en capas de teselas (tiles) de proveedores como OpenStreetMap para
+    renderizar el mapa base. CityFlow usa Leaflet para mostrar los eventos de tráfico como marcadores
+    con íconos personalizados, dibujar las rutas calculadas como polilíneas GeoJSON, y permitir al
+    administrador seleccionar ubicaciones haciendo clic directamente sobre el mapa.
+  </p>
+
+  <h2 class="subseccion">2.6 Autenticación con Cookies en ASP.NET Core</h2>
+  <p>
+    La autenticación basada en cookies es un mecanismo en el que el servidor genera un token cifrado
+    (cookie) al verificar las credenciales del usuario y lo almacena en el navegador. En cada
+    petición posterior, el navegador envía automáticamente la cookie, permitiendo al servidor
+    identificar al usuario sin requerir nuevas credenciales. CityFlow implementa este esquema
+    mediante el middleware de autenticación de ASP.NET Core, almacenando el nombre de usuario y
+    el rol (Admin) como claims dentro de la cookie.
+  </p>
+
+  <h2 class="subseccion">2.7 Pruebas Unitarias con xUnit</h2>
+  <p>
+    Las pruebas unitarias son fragmentos de código que verifican el comportamiento de unidades
+    individuales de software (métodos, clases) de forma aislada. xUnit es el framework de pruebas
+    unitarias más utilizado en el ecosistema .NET. CityFlow cuenta con 58 pruebas que cubren
+    todos los servicios y controladores, usando EF Core InMemory para simular la base de datos
+    y un <em>FakeHttpHandler</em> para interceptar las llamadas a la API de ORS sin realizar
+    peticiones reales a internet.
+  </p>
+
+  <!-- ── 3. STACK TECNOLÓGICO ── -->
+  <h1 class="seccion">3. Stack Tecnológico</h1>
+  <table>
+    <tr><th>Componente</th><th>Tecnología</th><th>Versión</th><th>Función</th></tr>
+    <tr><td>Backend</td><td>ASP.NET Core MVC</td><td>.NET 8</td><td>Framework principal de la aplicación</td></tr>
+    <tr><td>Base de datos</td><td>PostgreSQL</td><td>15+</td><td>Almacenamiento persistente</td></tr>
+    <tr><td>ORM</td><td>Entity Framework Core</td><td>8.x</td><td>Acceso a datos y migraciones</td></tr>
+    <tr><td>Mapas</td><td>Leaflet.js</td><td>1.9</td><td>Visualización interactiva en el navegador</td></tr>
+    <tr><td>Geocodificación</td><td>OpenRouteService API</td><td>v2</td><td>Direcciones → coordenadas y cálculo de rutas</td></tr>
+    <tr><td>Autenticación</td><td>ASP.NET Core Cookie Auth</td><td>8.x</td><td>Sesiones de administrador</td></tr>
+    <tr><td>Pruebas</td><td>xUnit</td><td>2.x</td><td>Tests unitarios e integración ligera</td></tr>
+    <tr><td>Tiles del mapa</td><td>OpenStreetMap</td><td>—</td><td>Capa base del mapa</td></tr>
+  </table>
+
+  <!-- ── 4. HISTORIAS DE USUARIO ── -->
+  <h1 class="seccion">4. Historias de Usuario</h1>
+  <p>
+    Las historias de usuario describen las funcionalidades del sistema desde la perspectiva
+    de cada actor. Se presentan en el formato estándar: <em>"Como [rol], quiero [acción]
+    para [beneficio]"</em>, acompañadas de sus criterios de aceptación y nivel de prioridad.
+  </p>
+
+  <h2 class="subseccion">4.1 Actor: Ciudadano</h2>
+  <table>
+    <tr><th>ID</th><th>Historia de Usuario</th><th>Criterios de Aceptación</th><th>Prioridad</th></tr>
+    <tr>
+      <td>HU-01</td>
+      <td>Como <strong>ciudadano</strong>, quiero ver un mapa interactivo con los eventos de tráfico activos para planificar mi desplazamiento y evitar zonas congestionadas.</td>
+      <td>
+        - El mapa carga con los eventos activos al ingresar a la página.<br>
+        - Cada evento muestra un ícono diferente según su tipo.<br>
+        - Al hacer clic en un marcador se muestra el tipo y descripción del evento.<br>
+        - El mapa se actualiza automáticamente cada 5 segundos.
+      </td>
+      <td>Alta</td>
+    </tr>
+    <tr>
+      <td>HU-02</td>
+      <td>Como <strong>ciudadano</strong>, quiero calcular una ruta en vehículo entre dos direcciones para conocer el tiempo estimado de viaje.</td>
+      <td>
+        - El sistema acepta direcciones en texto libre dentro de Bogotá.<br>
+        - Se muestra la ruta trazada sobre el mapa con marcadores A y B.<br>
+        - Se indica la distancia en km y la duración estimada en minutos.
+      </td>
+      <td>Alta</td>
+    </tr>
+    <tr>
+      <td>HU-03</td>
+      <td>Como <strong>ciudadano</strong>, quiero ver el tiempo ajustado por tráfico cuando hay eventos activos cerca de mi origen para tomar una mejor decisión de ruta.</td>
+      <td>
+        - Si existe un evento activo a menos de 3 km del origen, se muestra el tiempo ajustado.<br>
+        - Se indica el porcentaje de demora adicional (ej: +60%).<br>
+        - Si no hay eventos cercanos, no se muestra la fila de demora.
+      </td>
+      <td>Alta</td>
+    </tr>
+    <tr>
+      <td>HU-04</td>
+      <td>Como <strong>ciudadano</strong>, quiero usar mi ubicación GPS como punto de origen para no tener que escribir mi dirección manualmente.</td>
+      <td>
+        - Al presionar "Usar mi ubicación", el sistema solicita permiso de geolocalización.<br>
+        - Se coloca un marcador verde en la posición actual del usuario.<br>
+        - El campo de origen se rellena con "Mi ubicación actual".<br>
+        - Si el permiso es denegado, se muestra un mensaje explicativo.
+      </td>
+      <td>Media</td>
+    </tr>
+    <tr>
+      <td>HU-05</td>
+      <td>Como <strong>ciudadano</strong>, quiero reportar un incidente vial (accidente, trancón, derrumbe, etc.) para alertar a otros conductores en tiempo real.</td>
+      <td>
+        - El formulario permite seleccionar categoría, escribir descripción e indicar coordenadas.<br>
+        - El reporte se guarda correctamente y aparece en el mapa como marcador de alerta.<br>
+        - Se muestra un mensaje de confirmación al enviar exitosamente.
+      </td>
+      <td>Alta</td>
+    </tr>
+    <tr>
+      <td>HU-06</td>
+      <td>Como <strong>ciudadano</strong>, quiero ver el dashboard de estadísticas de tráfico para tener un panorama general de la movilidad en la ciudad.</td>
+      <td>
+        - El dashboard muestra: eventos activos, reportes de la última hora, rutas calculadas hoy y tiempo promedio de ruta.<br>
+        - Los datos se presentan de forma clara con etiquetas descriptivas.
+      </td>
+      <td>Media</td>
+    </tr>
+  </table>
+
+  <h2 class="subseccion">4.2 Actor: Administrador</h2>
+  <table>
+    <tr><th>ID</th><th>Historia de Usuario</th><th>Criterios de Aceptación</th><th>Prioridad</th></tr>
+    <tr>
+      <td>HU-07</td>
+      <td>Como <strong>administrador</strong>, quiero iniciar sesión con usuario y contraseña para acceder a las funciones de gestión de eventos.</td>
+      <td>
+        - El sistema valida usuario y contraseña contra la base de datos.<br>
+        - Credenciales incorrectas muestran mensaje de error sin revelar cuál campo es incorrecto.<br>
+        - La sesión permanece activa por 8 horas.<br>
+        - Un usuario ya autenticado que accede al login es redirigido al inicio.
+      </td>
+      <td>Alta</td>
+    </tr>
+    <tr>
+      <td>HU-08</td>
+      <td>Como <strong>administrador</strong>, quiero crear un evento de tráfico con tipo, descripción, coordenadas y factor de demora para informar a los ciudadanos sobre situaciones que afectan la movilidad.</td>
+      <td>
+        - El formulario permite seleccionar el tipo de evento entre 6 categorías.<br>
+        - Las coordenadas se pueden ingresar haciendo clic directamente en el mapa.<br>
+        - El factor de demora debe ser un valor mayor o igual a 1.0.<br>
+        - El evento aparece inmediatamente en el mapa tras guardarse.
+      </td>
+      <td>Alta</td>
+    </tr>
+    <tr>
+      <td>HU-09</td>
+      <td>Como <strong>administrador</strong>, quiero activar o desactivar un evento existente para reflejar si la situación sigue vigente sin perder el historial.</td>
+      <td>
+        - El botón toggle cambia el estado del evento entre activo e inactivo.<br>
+        - Un evento inactivo deja de aparecer en el mapa y no afecta el cálculo de rutas.<br>
+        - El cambio se refleja inmediatamente en la interfaz.
+      </td>
+      <td>Media</td>
+    </tr>
+    <tr>
+      <td>HU-10</td>
+      <td>Como <strong>administrador</strong>, quiero eliminar un evento del sistema para limpiar información que ya no es relevante.</td>
+      <td>
+        - El evento se elimina permanentemente de la base de datos.<br>
+        - El marcador desaparece del mapa en el siguiente ciclo de actualización (5 segundos).<br>
+        - La operación no requiere confirmación adicional.
+      </td>
+      <td>Baja</td>
+    </tr>
+    <tr>
+      <td>HU-11</td>
+      <td>Como <strong>administrador</strong>, quiero cerrar sesión de forma segura para proteger el acceso a las funciones de gestión.</td>
+      <td>
+        - Al cerrar sesión, la cookie de autenticación es invalidada.<br>
+        - El sistema redirige al usuario a la página principal.<br>
+        - Intentar acceder a rutas protegidas después del logout redirige al login.
+      </td>
+      <td>Alta</td>
+    </tr>
+  </table>
+
+  <!-- ── 5. DIAGRAMA DE CASOS DE USO ── -->
+  <h1 class="seccion">5. Diagrama de Casos de Uso</h1>
+  <p>
+    El sistema distingue dos tipos de actores: el <strong>Ciudadano</strong> (usuario anónimo)
+    que puede consultar el mapa, calcular rutas y reportar incidentes; y el
+    <strong>Administrador</strong> (usuario autenticado) que además puede gestionar los eventos
+    de tráfico activos en la plataforma.
+  </p>
+
+  <div class="diagrama-contenedor">
+    <div class="diagrama-titulo">Figura 1 — Diagrama de Casos de Uso</div>
+    <div class="mermaid">
+graph LR
+    Ciudadano(["👤 Ciudadano"])
+    Admin(["🔐 Administrador"])
+
+    subgraph Publico["Acceso público"]
+        UC1(["Ver mapa en tiempo real"])
+        UC2(["Calcular ruta en vehículo"])
+        UC3(["Reportar incidente"])
+        UC4(["Ver estadísticas"])
+    end
+
+    subgraph Privado["Solo administrador"]
+        UC5(["Iniciar sesión"])
+        UC6(["Crear evento de tráfico"])
+        UC7(["Activar / desactivar evento"])
+        UC8(["Eliminar evento del mapa"])
+    end
+
+    Ciudadano --> UC1
+    Ciudadano --> UC2
+    Ciudadano --> UC3
+    Ciudadano --> UC4
+
+    Admin --> UC1
+    Admin --> UC2
+    Admin --> UC3
+    Admin --> UC4
+    Admin --> UC5
+    Admin --> UC6
+    Admin --> UC7
+    Admin --> UC8
+
+    classDef actor fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e,font-weight:bold
+    classDef publico fill:#f0fdf4,stroke:#16a34a,color:#14532d
+    classDef privado fill:#faf5ff,stroke:#9333ea,color:#3b0764
+
+    class Ciudadano,Admin actor
+    class UC1,UC2,UC3,UC4 publico
+    class UC5,UC6,UC7,UC8 privado
+    </div>
+  </div>
+
+  <!-- ── 5. DIAGRAMA DE CLASES ── -->
+  <h1 class="seccion">6. Diagrama de Clases</h1>
+  <p>
+    La aplicación está organizada en tres capas: <strong>Modelos</strong> (entidades de la base
+    de datos), <strong>Servicios</strong> (lógica de negocio) y <strong>Controladores</strong>
+    (gestión de peticiones HTTP). El contexto de base de datos <code>AppDbContext</code> es el
+    punto central que expone todas las tablas a los servicios mediante inyección de dependencias.
+  </p>
+
+  <div class="diagrama-contenedor">
+    <div class="diagrama-titulo">Figura 2 — Diagrama de Clases</div>
+    <div class="mermaid">
+classDiagram
+    direction LR
+
+    class AppDbContext {
+        &lt;&lt;DbContext&gt;&gt;
+        +DbSet~TrafficEvent~ TrafficEvents
+        +DbSet~IncidentReport~ IncidentReports
+        +DbSet~Route~ Routes
+        +DbSet~AppUser~ Users
+    }
+    class TrafficEvent {
+        &lt;&lt;Model&gt;&gt;
+        +int Id
+        +string Type
+        +double Latitude
+        +double Longitude
+        +double DelayFactor
+        +bool IsActive
+        +DateTime CreatedAt
+    }
+    class IncidentReport {
+        &lt;&lt;Model&gt;&gt;
+        +int Id
+        +string InputType
+        +string Description
+        +string Category
+        +DateTime ReportedAt
+        +bool IsVerified
+    }
+    class Route {
+        &lt;&lt;Model&gt;&gt;
+        +int Id
+        +string OriginAddress
+        +string DestinationAddress
+        +int DurationSeconds
+        +int AdjustedDurationSeconds
+        +double DistanceMeters
+    }
+    class AppUser {
+        &lt;&lt;Model&gt;&gt;
+        +int Id
+        +string Username
+        +string PasswordHash
+        +Hash(string) string$
+    }
+    class EventService {
+        &lt;&lt;Service&gt;&gt;
+        +GetActiveAsync()
+        +CreateAsync(TrafficEvent)
+        +ToggleActiveAsync(int)
+        +DeleteAsync(int)
+    }
+    class ReportService {
+        &lt;&lt;Service&gt;&gt;
+        +CreateAsync(IncidentReport)
+        +GetRecentAsync(int)
+        +GetAllAsync()
+    }
+    class StatsService {
+        &lt;&lt;Service&gt;&gt;
+        +GetDashboardAsync()
+    }
+    class RouteService {
+        &lt;&lt;Service&gt;&gt;
+        +GeocodeAsync(string)
+        +CalculateAsync(double,double,double,double)
+    }
+    class EventController {
+        &lt;&lt;Controller&gt;&gt;
+        +Index()
+        +Create()
+        +Toggle(int)
+        +Delete(int)
+        +ActiveJson()
+    }
+    class ReportController {
+        &lt;&lt;Controller&gt;&gt;
+        +Create()
+        +RecentJson()
+    }
+    class StatsController {
+        &lt;&lt;Controller&gt;&gt;
+        +Dashboard()
+        +DashboardJson()
+    }
+    class RouteController {
+        &lt;&lt;Controller&gt;&gt;
+        +Calculate()
+    }
+    class AccountController {
+        &lt;&lt;Controller&gt;&gt;
+        +Login()
+        +Logout()
+    }
+
+    AppDbContext *-- TrafficEvent
+    AppDbContext *-- IncidentReport
+    AppDbContext *-- Route
+    AppDbContext *-- AppUser
+
+    EventService  --> AppDbContext
+    ReportService --> AppDbContext
+    StatsService  --> AppDbContext
+    RouteService  --> AppDbContext
+
+    EventController   --> EventService
+    ReportController  --> ReportService
+    StatsController   --> StatsService
+    RouteController   --> RouteService
+    AccountController --> AppDbContext
+    </div>
+  </div>
+
+  <!-- ── 6. DIAGRAMA ER ── -->
+  <h1 class="seccion">7. Diagrama Entidad-Relación</h1>
+  <p>
+    La base de datos PostgreSQL contiene cinco tablas independientes. No existen claves foráneas
+    explícitas entre ellas: las relaciones son lógicas y se resuelven mediante consultas
+    agregadas en <code>StatsService</code>. Esto simplifica el esquema y permite que cada tabla
+    evolucione de forma independiente.
+  </p>
+
+  <div class="diagrama-contenedor">
+    <div class="diagrama-titulo">Figura 3 — Diagrama Entidad-Relación</div>
+    <div class="mermaid">
+erDiagram
+    USERS {
+        int     Id            PK
+        string  Username
+        string  PasswordHash
+    }
+    TRAFFIC_EVENTS {
+        int      Id           PK
+        string   Type
+        string   Description
+        double   Latitude
+        double   Longitude
+        double   DelayFactor
+        bool     IsActive
+        datetime CreatedAt
+        datetime ExpiresAt
+    }
+    INCIDENT_REPORTS {
+        int      Id                 PK
+        string   InputType
+        string   Description
+        double   Latitude
+        double   Longitude
+        string   Zone
+        string   Category
+        datetime ReportedAt
+        bool     IsVerified
+    }
+    ROUTES {
+        int      Id                      PK
+        string   OriginAddress
+        string   DestinationAddress
+        double   OriginLat
+        double   OriginLng
+        double   DestinationLat
+        double   DestinationLng
+        int      DurationSeconds
+        int      AdjustedDurationSeconds
+        double   DistanceMeters
+        string   RouteGeoJson
+        datetime CalculatedAt
+    }
+    TRAFFIC_STATS {
+        int      Id                      PK
+        datetime RecordedAt
+        int      ActiveEventsCount
+        int      ReportsLastHour
+        int      RoutesCalculatedToday
+        double   AvgRouteDurationSeconds
+        string   MostCommonEventType
+    }
+
+    TRAFFIC_STATS }o--|| TRAFFIC_EVENTS   : "contabiliza"
+    TRAFFIC_STATS }o--|| INCIDENT_REPORTS : "contabiliza"
+    TRAFFIC_STATS }o--|| ROUTES           : "contabiliza"
+    </div>
+  </div>
+
+  <!-- ── 7. COBERTURA DE PRUEBAS ── -->
+  <h1 class="seccion">8. Cobertura de Pruebas</h1>
+  <p>
+    El proyecto cuenta con <strong>58 pruebas unitarias</strong> distribuidas entre servicios
+    y controladores. Todas usan bases de datos en memoria aisladas por prueba para garantizar
+    independencia entre ejecuciones.
+  </p>
+  <table>
+    <tr><th>Módulo</th><th>Pruebas</th><th>Aspectos cubiertos</th></tr>
+    <tr><td>EventService</td><td>11</td><td>CRUD, toggle activo, filtrado, orden por fecha</td></tr>
+    <tr><td>RouteService</td><td>13</td><td>Geocodificación, cálculo de ruta, DelayFactor, formatos</td></tr>
+    <tr><td>StatsService</td><td>9</td><td>Conteos, promedios, agrupación por tipo, formato duración</td></tr>
+    <tr><td>ReportService</td><td>7</td><td>Creación, filtro por horas, orden, categorías</td></tr>
+    <tr><td>EventController</td><td>6</td><td>AJAX vs form, toggle, delete, endpoint JSON</td></tr>
+    <tr><td>RouteController</td><td>3</td><td>Override GPS, persistencia en BD, validación</td></tr>
+    <tr><td>ReportController</td><td>4</td><td>AJAX vs form, endpoint JSON reciente</td></tr>
+    <tr><td>HomeController</td><td>2</td><td>Vista con y sin eventos</td></tr>
+    <tr><td>StatsController</td><td>2</td><td>Vista dashboard, endpoint JSON</td></tr>
+    <tr><td><strong>Total</strong></td><td><strong>58</strong></td><td>—</td></tr>
+  </table>
+
+  <p style="margin-top: 60px; text-align: center; color: #9ca3af; font-size: 10pt;">
+    CityFlow · Documentación Técnica · Nicolas Ponce · nicolas.ponce.de.leon@pi.edu.co · 2026
+  </p>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'neutral',
+    themeVariables: {
+      fontSize: '13px'
+    }
+  });
+</script>
+</body>
+</html>

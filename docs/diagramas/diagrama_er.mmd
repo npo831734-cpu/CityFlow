@@ -1,0 +1,66 @@
+---
+title: Diagrama Entidad-Relación — CityFlow
+---
+erDiagram
+    USERS {
+        int     Id            PK
+        string  Username
+        string  PasswordHash
+    }
+
+    TRAFFIC_EVENTS {
+        int      Id           PK
+        string   Type
+        string   Description
+        double   Latitude
+        double   Longitude
+        double   DelayFactor
+        bool     IsActive
+        datetime CreatedAt
+        datetime ExpiresAt
+    }
+
+    INCIDENT_REPORTS {
+        int      Id                 PK
+        string   InputType
+        string   Description
+        string   VoiceTranscription
+        double   Latitude
+        double   Longitude
+        string   Zone
+        string   Category
+        datetime ReportedAt
+        bool     IsVerified
+    }
+
+    ROUTES {
+        int      Id                     PK
+        string   OriginAddress
+        string   DestinationAddress
+        double   OriginLat
+        double   OriginLng
+        double   DestinationLat
+        double   DestinationLng
+        int      DurationSeconds
+        int      AdjustedDurationSeconds
+        double   DistanceMeters
+        string   RouteGeoJson
+        datetime CalculatedAt
+    }
+
+    TRAFFIC_STATS {
+        int      Id                     PK
+        datetime RecordedAt
+        int      ActiveEventsCount
+        int      ReportsLastHour
+        int      RoutesCalculatedToday
+        double   AvgRouteDurationSeconds
+        string   MostCommonEventType
+    }
+
+    %% Las tablas no tienen FK explícitas entre sí.
+    %% StatsService las consulta de forma independiente
+    %% para calcular métricas del dashboard.
+    TRAFFIC_STATS }o--|| TRAFFIC_EVENTS   : "contabiliza"
+    TRAFFIC_STATS }o--|| INCIDENT_REPORTS : "contabiliza"
+    TRAFFIC_STATS }o--|| ROUTES           : "contabiliza"

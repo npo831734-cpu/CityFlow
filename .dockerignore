@@ -1,0 +1,10 @@
+**/.vs
+**/.git
+**/bin
+**/obj
+**/node_modules
+**/*.user
+**/.env
+**/appsettings.Development.json
+CityFlow.Tests
+docs

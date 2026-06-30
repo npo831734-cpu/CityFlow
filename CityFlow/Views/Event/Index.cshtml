@@ -1,0 +1,56 @@
+@model List<CityFlow.Models.TrafficEvent>
+@{
+    ViewData["Title"] = "Gestión de eventos";
+}
+
+<div class="page-container">
+    <div class="page-header">
+        <h1>Eventos de tráfico</h1>
+        <a asp-action="Create" class="btn-primary">+ Nuevo evento</a>
+    </div>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Tipo</th>
+                <th>Descripción</th>
+                <th>Coordenadas</th>
+                <th>Factor demora</th>
+                <th>Estado</th>
+                <th>Creado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var ev in Model)
+            {
+                <tr class="@(ev.IsActive ? "" : "row-inactive")">
+                    <td><span class="badge badge-@ev.Type">@ev.Type.Replace("_"," ")</span></td>
+                    <td>@ev.Description</td>
+                    <td class="mono">@ev.Latitude.ToString("F4"), @ev.Longitude.ToString("F4")</td>
+                    <td>x@ev.DelayFactor.ToString("F1")</td>
+                    <td>
+                        @if (ev.IsActive)
+                        { <span class="status active">Activo</span> }
+                        else
+                        { <span class="status inactive">Inactivo</span> }
+                    </td>
+                    <td>@ev.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td class="actions">
+                        <form asp-action="Toggle" method="post" style="display:inline">
+                            <input type="hidden" name="id" value="@ev.Id" />
+                            <button class="btn-sm btn-toggle">
+                                @(ev.IsActive ? "Desactivar" : "Activar")
+                            </button>
+                        </form>
+                        <form asp-action="Delete" method="post" style="display:inline"
+                              onsubmit="return confirm('¿Eliminar este evento?')">
+                            <input type="hidden" name="id" value="@ev.Id" />
+                            <button class="btn-sm btn-danger">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

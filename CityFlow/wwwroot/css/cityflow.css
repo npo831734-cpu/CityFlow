@@ -1,0 +1,859 @@
+/* ============================================================
+   CityFlow — Diseño futurista oscuro
+   ============================================================ */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0
+}
+
+:root {
+    --bg: #060b14;
+    --bg2: #0d1520;
+    --bg3: #111d2e;
+    --neon: #00e5ff;
+    --neon2: #0099cc;
+    --neon-pink: #ff4da6;
+    --neon-grn: #00ff88;
+    --text: #c8d8e8;
+    --text-dim: #5a7a9a;
+    --border: rgba(0,229,255,0.15);
+    --border2: rgba(0,229,255,0.08);
+    --radius: 10px;
+    --sidebar: 300px;
+}
+
+html, body {
+    height: 100%;
+    overflow: hidden
+}
+
+    body.cf-dark {
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui,sans-serif;
+        font-size: 14px
+    }
+
+#particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: .5
+}
+
+.cf-shell {
+    display: flex;
+    height: 100vh;
+    position: relative;
+    z-index: 1
+}
+
+/* ── SIDEBAR ── */
+.cf-sidebar {
+    width: var(--sidebar);
+    flex-shrink: 0;
+    background: linear-gradient(180deg,var(--bg2) 0%,var(--bg) 100%);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: relative;
+    z-index: 10;
+}
+
+    .cf-sidebar::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg,transparent,var(--neon),transparent);
+    }
+
+/* Logo */
+.cf-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 14px 12px
+}
+
+.cf-logo-icon {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0
+}
+
+    .cf-logo-icon svg {
+        width: 36px;
+        height: 36px
+    }
+
+.pulse-ring {
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1px solid var(--neon);
+    opacity: .5;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%,100% {
+        transform: scale(1);
+        opacity: .5
+    }
+
+    50% {
+        transform: scale(1.2);
+        opacity: .1
+    }
+}
+
+.cf-logo-name {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: .05em
+}
+
+.cf-logo-sub {
+    font-size: .7rem;
+    color: var(--neon);
+    letter-spacing: .08em
+}
+
+/* Tabs */
+.cf-tabs {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    border-bottom: 1px solid var(--border2);
+    padding: 0 6px
+}
+
+.cf-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 8px 2px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-dim);
+    font-size: .68rem;
+    transition: color .2s;
+}
+
+    .cf-tab svg {
+        width: 16px;
+        height: 16px
+    }
+
+    .cf-tab:hover {
+        color: var(--text)
+    }
+
+    .cf-tab.active {
+        color: var(--neon);
+        position: relative
+    }
+
+        .cf-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 10%;
+            right: 10%;
+            height: 2px;
+            background: var(--neon);
+            border-radius: 2px;
+            box-shadow: 0 0 6px var(--neon);
+        }
+
+/* Panels */
+.cf-panel {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 14px;
+    flex: 1
+}
+
+    .cf-panel.active {
+        display: flex
+    }
+
+.cf-section-title {
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .12em;
+    color: var(--neon);
+    text-transform: uppercase;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border2);
+}
+
+/* Campos */
+.cf-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px
+}
+
+    .cf-field label {
+        font-size: .72rem;
+        color: var(--text-dim);
+        letter-spacing: .05em
+    }
+
+.cf-input-wrap {
+    position: relative
+}
+
+.cf-field-icon {
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 14px;
+    height: 14px;
+    opacity: .6;
+}
+
+.cf-input-wrap input,
+.cf-select,
+.cf-report-form textarea {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-size: .85rem;
+    transition: border-color .2s,box-shadow .2s;
+}
+
+.cf-input-wrap input {
+    padding: 8px 10px 8px 28px
+}
+
+.cf-select {
+    padding: 8px 10px
+}
+
+.cf-report-form textarea {
+    padding: 8px 10px;
+    resize: vertical;
+    min-height: 64px
+}
+
+    .cf-input-wrap input:focus, .cf-select:focus, .cf-report-form textarea:focus {
+        outline: none;
+        border-color: var(--neon);
+        box-shadow: 0 0 0 2px rgba(0,229,255,.1);
+    }
+
+.cf-btn-locate {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--neon);
+    font-size: .78rem;
+    padding: 6px 10px;
+    cursor: pointer;
+    transition: border-color .2s,background .2s;
+}
+
+    .cf-btn-locate svg {
+        width: 13px;
+        height: 13px
+    }
+
+    .cf-btn-locate:hover {
+        background: rgba(0,229,255,.08);
+        border-color: var(--neon)
+    }
+
+/* Botón primario */
+.cf-btn-primary {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg,#005577,#007799);
+    border: 1px solid var(--neon);
+    border-radius: var(--radius);
+    color: #fff;
+    font-size: .85rem;
+    font-weight: 600;
+    padding: 9px;
+    cursor: pointer;
+    width: 100%;
+    box-shadow: 0 0 12px rgba(0,229,255,.2);
+    transition: box-shadow .2s;
+}
+
+    .cf-btn-primary:hover {
+        box-shadow: 0 0 20px rgba(0,229,255,.4)
+    }
+
+    .cf-btn-primary:disabled {
+        opacity: .5;
+        cursor: default
+    }
+
+.btn-glow {
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle,rgba(0,229,255,.15) 0%,transparent 70%);
+    pointer-events: none;
+    animation: glow-spin 4s linear infinite;
+}
+
+@keyframes glow-spin {
+    to {
+        transform: rotate(360deg)
+    }
+}
+
+/* Botón danger */
+.cf-btn-danger {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg,#550022,#880033);
+    border: 1px solid var(--neon-pink);
+    border-radius: var(--radius);
+    color: #fff;
+    font-size: .85rem;
+    font-weight: 600;
+    padding: 9px;
+    cursor: pointer;
+    width: 100%;
+    box-shadow: 0 0 12px rgba(255,77,166,.2);
+}
+
+    .cf-btn-danger:hover {
+        box-shadow: 0 0 20px rgba(255,77,166,.4)
+    }
+
+.btn-glow-red {
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle,rgba(255,77,166,.15) 0%,transparent 70%);
+    pointer-events: none;
+    animation: glow-spin 4s linear infinite;
+}
+
+.cf-btn-secondary {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--neon);
+    font-size: .8rem;
+    padding: 7px;
+    cursor: pointer;
+    transition: background .2s;
+}
+
+    .cf-btn-secondary:hover {
+        background: rgba(0,229,255,.08)
+    }
+
+.cf-btn-ghost {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    color: var(--text-dim);
+    font-size: .78rem;
+    padding: 4px;
+    transition: color .2s;
+}
+
+    .cf-btn-ghost:hover {
+        color: var(--text)
+    }
+
+/* Resultado ruta */
+.cf-result {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px;
+}
+
+.cf-result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 3px 0
+}
+
+    .cf-result-row span:first-child {
+        font-size: .78rem;
+        color: var(--text-dim)
+    }
+
+.cf-val-neon {
+    color: var(--neon);
+    font-weight: 700;
+    font-size: .95rem
+}
+
+.cf-val-warn {
+    color: #ffaa00;
+    font-weight: 700
+}
+
+.cf-val {
+    color: var(--text);
+    font-weight: 600
+}
+.cf-event-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 220px;
+    overflow-y: auto;
+}
+/* Eventos */
+.cf-event-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 8px 10px;
+    transition: border-color .2s;
+}
+
+    .cf-event-item:hover {
+        border-color: var(--border)
+    }
+
+.cf-ev-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 3px;
+    animation: blink-dot 1.5s ease-in-out infinite;
+}
+
+@keyframes blink-dot {
+    0%,100% {
+        opacity: 1
+    }
+
+    50% {
+        opacity: .3
+    }
+}
+
+.cf-ev-lluvia .cf-ev-dot {
+    background: #0099ff;
+    box-shadow: 0 0 6px #0099ff
+}
+
+.cf-ev-accidente .cf-ev-dot {
+    background: #ff3333;
+    box-shadow: 0 0 6px #ff3333
+}
+
+.cf-ev-obra .cf-ev-dot {
+    background: #ffaa00;
+    box-shadow: 0 0 6px #ffaa00
+}
+
+.cf-ev-cierre .cf-ev-dot {
+    background: #888;
+    box-shadow: 0 0 4px #888
+}
+
+.cf-ev-marcha .cf-ev-dot {
+    background: var(--neon-pink);
+    box-shadow: 0 0 6px var(--neon-pink)
+}
+
+.cf-ev-hora_pico .cf-ev-dot {
+    background: var(--neon-grn);
+    box-shadow: 0 0 6px var(--neon-grn)
+}
+
+.cf-ev-pico_placa_particular .cf-ev-dot {
+    background: #ffaa00;
+    box-shadow: 0 0 6px #ffaa00
+}
+
+.cf-ev-pico_placa_publico .cf-ev-dot {
+    background: #0099ff;
+    box-shadow: 0 0 6px #0099ff
+}
+
+.cf-ev-pico_placa_taxi .cf-ev-dot {
+    background: var(--neon-grn);
+    box-shadow: 0 0 6px var(--neon-grn)
+}
+
+.cf-ev-semaforo .cf-ev-dot {
+    background: #ff3333;
+    box-shadow: 0 0 6px #ff3333
+}
+
+.cf-ev-carril_cerrado .cf-ev-dot {
+    background: #888;
+    box-shadow: 0 0 4px #888
+}
+
+.cf-event-item strong {
+    display: block;
+    font-size: .82rem;
+    text-transform: capitalize;
+    color: var(--text)
+}
+
+.cf-event-item small {
+    font-size: .72rem;
+    color: var(--text-dim)
+}
+
+.cf-ev-factor {
+    margin-left: auto;
+    font-size: .72rem;
+    color: var(--neon);
+    white-space: nowrap;
+    padding-left: 6px
+}
+
+.cf-empty {
+    font-size: .8rem;
+    color: var(--text-dim)
+}
+
+/* Botón eliminar evento */
+.cf-btn-delete {
+    background: none;
+    border: none;
+    color: #ff6666;
+    cursor: pointer;
+    font-size: .8rem;
+    padding: 2px 4px;
+    border-radius: 4px;
+    opacity: .6;
+    transition: opacity .2s;
+    flex-shrink: 0;
+}
+
+    .cf-btn-delete:hover {
+        opacity: 1;
+        background: rgba(255,51,51,.15)
+    }
+
+/* Voz */
+.cf-voice-wrap {
+    position: relative
+}
+
+    .cf-voice-wrap textarea {
+        width: 100%;
+        padding-right: 3rem
+    }
+
+.cf-voice-btn {
+    position: absolute;
+    right: .5rem;
+    bottom: .5rem;
+    background: var(--neon2);
+    border: none;
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 0 8px var(--neon);
+}
+
+.cf-voice-status {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    font-size: .82rem;
+    color: var(--neon-pink)
+}
+
+.rec-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--neon-pink);
+    animation: blink-dot .6s infinite
+}
+
+/* KPI Stats */
+.cf-kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px
+}
+
+.cf-kpi {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 8px;
+    text-align: center;
+}
+
+.cf-kpi-val {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--neon);
+    line-height: 1
+}
+
+.cf-kpi-lbl {
+    font-size: .68rem;
+    color: var(--text-dim);
+    margin-top: 3px
+}
+
+/* Barras stats */
+.cf-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 6px
+}
+
+.cf-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: .72rem
+}
+
+.cf-bar-lbl {
+    width: 72px;
+    color: var(--text-dim);
+    text-transform: capitalize;
+    flex-shrink: 0
+}
+
+.cf-bar-track {
+    flex: 1;
+    background: var(--bg3);
+    border-radius: 99px;
+    height: 6px;
+    overflow: hidden
+}
+
+.cf-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg,var(--neon2),var(--neon));
+    border-radius: 99px;
+    transition: width .6s
+}
+
+.cf-bar-n {
+    width: 16px;
+    text-align: right;
+    color: var(--text-dim)
+}
+
+/* Footer sidebar */
+.cf-sidebar-footer {
+    margin-top: auto;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: .7rem;
+    color: var(--text-dim);
+    border-top: 1px solid var(--border2);
+}
+
+.cf-dot-live {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--neon-grn);
+    box-shadow: 0 0 6px var(--neon-grn);
+    animation: blink-dot 1s infinite;
+}
+
+/* Mapa */
+#map {
+    flex: 1;
+    position: relative;
+    z-index: 1;
+    min-height: calc(100vh - 52px)
+}
+
+/* Popups Leaflet */
+.leaflet-popup-content-wrapper, .leaflet-popup-tip {
+    background: #fff !important;
+    color: #333 !important
+}
+
+.leaflet-popup-content {
+    color: #333 !important;
+    font-size: 13px
+}
+
+/* Markers */
+.event-marker {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid #333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .9rem;
+    box-shadow: 0 2px 6px rgba(0,0,0,.3);
+}
+
+    .event-marker.accidente {
+        border-color: #ff3333
+    }
+
+    .event-marker.lluvia {
+        border-color: #0099ff
+    }
+
+    .event-marker.obra {
+        border-color: #ffaa00
+    }
+
+    .event-marker.marcha {
+        border-color: #ff4da6
+    }
+
+    .event-marker.hora_pico {
+        border-color: #00cc66
+    }
+
+.pin {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .72rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.pin-green {
+    background: #00cc66;
+    box-shadow: 0 0 8px #00cc66
+}
+
+.pin-red {
+    background: var(--neon-pink);
+    box-shadow: 0 0 8px var(--neon-pink)
+}
+
+.pin-yellow {
+    background: #ffaa00;
+    box-shadow: 0 0 8px #ffaa00
+}
+
+/* Pico y Placa */
+.cf-novedad-card {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    margin-bottom: .5rem;
+    overflow: hidden
+}
+
+.cf-novedad-header {
+    padding: 7px 10px;
+    font-size: .78rem;
+    font-weight: 600;
+    background: rgba(0,229,255,.06);
+    border-bottom: 1px solid var(--border2);
+    color: var(--neon)
+}
+
+.cf-novedad-body {
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px
+}
+
+.cf-pp-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: .75rem;
+    padding: 1px 0
+}
+
+.cf-pp-dia {
+    color: var(--text-dim)
+}
+
+.cf-pp-num {
+    color: var(--text);
+    font-weight: 700;
+    letter-spacing: .04em
+}
+
+.cf-pp-horario {
+    font-size: .7rem;
+    color: var(--text-dim)
+}
+
+.cf-pp-link {
+    font-size: .72rem;
+    color: var(--neon);
+    text-decoration: none;
+    margin-top: 2px
+}
+
+    .cf-pp-link:hover {
+        text-decoration: underline
+    }
+
+/* Utilitarios */
+.hidden {
+    display: none !important
+}
+
+.cf-hint {
+    font-size: .72rem;
+    color: var(--text-dim)
+}
+
+/* Scrollbar */
+.cf-sidebar::-webkit-scrollbar {
+    width: 4px
+}
+
+.cf-sidebar::-webkit-scrollbar-track {
+    background: transparent
+}
+
+.cf-sidebar::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 2px
+}

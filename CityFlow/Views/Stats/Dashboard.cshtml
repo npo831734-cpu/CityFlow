@@ -1,0 +1,71 @@
+@model CityFlow.Services.DashboardStats
+@{
+    ViewData["Title"] = "Estadísticas";
+}
+
+<div class="page-container">
+    <h1>Dashboard — CityFlow</h1>
+    <p class="subtitle">Bogotá · Zona Usaquén / Chapinero · Actualiza cada 10 segundos</p>
+
+    <!-- Tarjetas KPI -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-icon">🚦</div>
+            <div class="kpi-value">@Model.ActiveEventsCount</div>
+            <div class="kpi-label">Eventos activos</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon">📣</div>
+            <div class="kpi-value">@Model.ReportsLastHour</div>
+            <div class="kpi-label">Reportes última hora</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon">🗺</div>
+            <div class="kpi-value">@Model.RoutesCalculatedToday</div>
+            <div class="kpi-label">Rutas calculadas hoy</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon">⏱</div>
+            <div class="kpi-value">@Model.AvgDurationFormatted</div>
+            <div class="kpi-label">Tiempo promedio de ruta</div>
+        </div>
+    </div>
+
+    <!-- Eventos por tipo -->
+    <div class="chart-section">
+        <h2>Eventos activos por tipo</h2>
+        <div class="bar-chart">
+            @{
+                int maxVal = Model.EventsByType.Values.Any() ? Model.EventsByType.Values.Max() : 1;
+            }
+            @foreach (var kv in Model.EventsByType)
+            {
+                int pct = maxVal > 0 ? (int)((double)kv.Value / maxVal * 100) : 0;
+                <div class="bar-row">
+                    <span class="bar-label">@kv.Key.Replace("_"," ")</span>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="width:@pct%"></div>
+                    </div>
+                    <span class="bar-val">@kv.Value</span>
+                </div>
+            }
+        </div>
+        <p class="hint">Evento más frecuente: <strong>@Model.MostCommonEventType</strong></p>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    // Actualizar estadísticas cada 10 segundos
+    setInterval(() => {
+        fetch('/Stats/DashboardJson')
+            .then(r => r.json())
+            .then(data => {
+                document.querySelectorAll('.kpi-value')[0].textContent = data.activeEventsCount;
+                document.querySelectorAll('.kpi-value')[1].textContent = data.reportsLastHour;
+                document.querySelectorAll('.kpi-value')[2].textContent = data.routesCalculatedToday;
+                document.querySelectorAll('.kpi-value')[3].textContent = data.avgDurationFormatted;
+            });
+    }, 10000);
+</script>
+}
